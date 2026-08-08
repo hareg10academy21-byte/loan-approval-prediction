@@ -10,21 +10,21 @@ import pandas as pd
 
 def fill_missing_values(df: pd.DataFrame) -> pd.DataFrame:
     """
-    Fill missing values in the dataset.
+    Fill missing values in the Loan Approval dataset.
 
-    Strategy:
-    ---------
+    Missing-value strategy:
     - Gender -> Mode
     - Married -> Mode
     - Dependents -> Mode
     - Self_Employed -> Mode
     - LoanAmount -> Median
     - Loan_Amount_Term -> Mode
+    - Credit_History -> Mode
 
     Parameters
     ----------
     df : pandas.DataFrame
-        Original dataset.
+        Original Loan Approval dataset.
 
     Returns
     -------
@@ -32,25 +32,43 @@ def fill_missing_values(df: pd.DataFrame) -> pd.DataFrame:
         Dataset with missing values filled.
     """
 
-    # Copy the dataframe to avoid modifying the original
+    # Make a copy so we don't modify the original dataframe
     df = df.copy()
 
-    # Fill categorical columns using mode
-    df["gender"] = df["gender"].fillna(df["gender"].mode()[0])
-    df["married"] = df["married"].fillna(df["married"].mode()[0])
-    df["dependents"] = df["dependents"].fillna(df["dependents"].mode()[0])
-    df["self_employed"] = df["self_employed"].fillna(
-        df["self_employed"].mode()[0]
-    )
+    # ---------------------------------------------------------
+    # Categorical columns: fill missing values with mode
+    # ---------------------------------------------------------
 
-    # Fill numerical column using median
-    df["loanamount"] = df["loanamount"].fillna(
-        df["loanamount"].median()
-    )
+    categorical_columns = [
+        "Gender",
+        "Married",
+        "Dependents",
+        "Self_Employed",
+        "Credit_History"
+    ]
 
-    # Fill loan term using mode
-    df["loan_amount_term"] = df["loan_amount_term"].fillna(
-        df["loan_amount_term"].mode()[0]
-    )
+    for column in categorical_columns:
+        if df[column].isnull().any():
+            df[column] = df[column].fillna(
+                df[column].mode()[0]
+            )
+
+    # ---------------------------------------------------------
+    # Numerical column: fill LoanAmount with median
+    # ---------------------------------------------------------
+
+    if df["LoanAmount"].isnull().any():
+        df["LoanAmount"] = df["LoanAmount"].fillna(
+            df["LoanAmount"].median()
+        )
+
+    # ---------------------------------------------------------
+    # Loan term: fill missing values with mode
+    # ---------------------------------------------------------
+
+    if df["Loan_Amount_Term"].isnull().any():
+        df["Loan_Amount_Term"] = df["Loan_Amount_Term"].fillna(
+            df["Loan_Amount_Term"].mode()[0]
+        )
 
     return df
